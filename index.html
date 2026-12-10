@@ -1,0 +1,2741 @@
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Changer Studio — Telegram Channel Link, Register &amp; Poster Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            gold: '#f5b942',
+            neon: '#22d3ee',
+            obsidian: '#060a13'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --gold: #f5b942;
+      --neon: #22d3ee;
+      --bg-deep: #060a13;
+      --glass-bg: rgba(11, 18, 34, 0.78);
+      --glass-border: rgba(148, 163, 184, 0.16);
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(245, 185, 66, 0.12), transparent 34%),
+        radial-gradient(circle at 88% 14%, rgba(34, 211, 238, 0.12), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.07), transparent 45%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.75);
+    }
+
+    .glass-subtle {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .gold-glow {
+      box-shadow: 0 0 24px rgba(245, 185, 66, 0.22);
+    }
+
+    .neon-glow {
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.22);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(1.12); }
+    }
+
+    .animate-live-dot {
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 185, 66, 0.65);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-100 selection:bg-amber-400 selection:text-slate-950">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-3 sm:px-0 pointer-events-none"></div>
+
+  <!-- Export / Code / JSON Modal -->
+  <div id="studio-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-2xl p-4 sm:p-5 space-y-3 border border-amber-400/35 animate-fade-in max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 id="modal-title" class="text-sm sm:text-base font-extrabold text-amber-300">Export Output</h3>
+          <p id="modal-subtitle" class="text-xs text-slate-400">Copy or download your generated payload</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+          Close ✕
+        </button>
+      </div>
+
+      <div id="modal-extra-controls" class="hidden flex-wrap items-center gap-2"></div>
+
+      <textarea
+        id="modal-output-textarea"
+        rows="12"
+        class="w-full flex-1 rounded-xl bg-slate-950 border border-slate-700/90 focus:border-amber-400 focus:outline-none p-3 font-mono text-xs text-cyan-200"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <span id="modal-status-hint" class="text-[11px] font-mono text-slate-400">Ready</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-modal-download" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-200 border border-cyan-400/40 text-xs font-bold transition">
+            Download File
+          </button>
+          <button id="btn-modal-copy" type="button" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-300 hover:from-amber-300 hover:to-cyan-200 text-slate-950 text-xs font-extrabold transition">
+            Copy Output
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 py-4 sm:py-6 space-y-5">
+    <!-- TOP HEADER & PRODUCTION CHANNEL SWITCHER BAR -->
+    <header class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-amber-400/25">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-300 to-cyan-400 text-slate-950 font-black flex items-center justify-center text-base shrink-0 gold-glow">
+            LC
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">
+                LINK CHANGER <span class="text-amber-400">STUDIO</span>
+              </h1>
+              <span id="header-prod-label-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-400/15 text-emerald-300 border border-emerald-400/35">
+                PROD MAIN
+              </span>
+              <span id="header-channel-handle-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">
+                @CricXpertsLive
+              </span>
+              <span id="header-channel-url-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono text-cyan-200 bg-cyan-400/10 border border-cyan-400/30 truncate max-w-[230px] sm:max-w-xs">
+                https://t.me/CricXpertsLive
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Real-time Telegram post text, register link, text link, poster overlay &amp; production channel link engine
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-undo-snapshot" type="button" class="px-3 py-2 rounded-xl glass-subtle hover:border-amber-400/50 text-xs font-bold text-amber-200 transition active:scale-95">
+            ↶ Undo (<span id="undo-count-label">0</span>)
+          </button>
+          <button id="btn-save-snapshot" type="button" class="px-3 py-2 rounded-xl glass-subtle hover:border-cyan-400/50 text-xs font-bold text-cyan-200 transition active:scale-95">
+            + Snapshot
+          </button>
+          <button id="btn-open-profiles-drawer" type="button" class="px-3 py-2 rounded-xl glass-subtle hover:border-amber-400/50 text-xs font-bold text-slate-200 transition active:scale-95">
+            Profiles &amp; JSON
+          </button>
+          <button id="btn-export-code-modal" type="button" class="px-3 py-2 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 border border-cyan-400/40 text-xs font-bold transition active:scale-95">
+            Bot Config (Py/JS)
+          </button>
+        </div>
+      </div>
+
+      <!-- Production Channel Switcher Controls -->
+      <div class="rounded-2xl bg-slate-950/75 border border-slate-800/90 p-3 sm:p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-bold mr-1">
+              Production Presets:
+            </span>
+            <button
+              type="button"
+              data-prod-preset="main"
+              class="prod-preset-btn px-2.5 py-1 rounded-xl text-xs font-mono font-semibold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 transition"
+            >
+              @CricXpertsLive (Main)
+            </button>
+            <button
+              type="button"
+              data-prod-preset="vip"
+              class="prod-preset-btn px-2.5 py-1 rounded-xl text-xs font-mono font-semibold bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 border border-cyan-400/35 transition"
+            >
+              @CricXpertsVIP (VIP)
+            </button>
+            <button
+              type="button"
+              data-prod-preset="backup"
+              class="prod-preset-btn px-2.5 py-1 rounded-xl text-xs font-mono font-semibold bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 border border-emerald-400/35 transition"
+            >
+              @CricXpertsProdBackup (Backup)
+            </button>
+          </div>
+
+          <button
+            id="btn-instant-apply-prod"
+            type="button"
+            class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-300 hover:from-amber-300 hover:to-cyan-200 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-400/20 transition active:scale-95"
+          >
+            ⚡ Instant Apply to All Posts &amp; Rules
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div>
+            <label for="prod-channel-url-input" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Production Channel Link
+            </label>
+            <input
+              id="prod-channel-url-input"
+              type="text"
+              value="https://t.me/CricXpertsLive"
+              placeholder="https://t.me/CricXpertsLive"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/95 border border-cyan-400/35 focus:border-cyan-300 focus:outline-none text-xs font-mono text-cyan-200"
+            />
+          </div>
+
+          <div>
+            <label for="prod-channel-handle-input" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Production Channel Handle
+            </label>
+            <input
+              id="prod-channel-handle-input"
+              type="text"
+              value="@CricXpertsLive"
+              placeholder="@CricXpertsLive"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/95 border border-amber-400/35 focus:border-amber-300 focus:outline-none text-xs font-mono text-amber-200"
+            />
+          </div>
+
+          <div>
+            <label for="prod-channel-label-input" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Production Channel Label
+            </label>
+            <input
+              id="prod-channel-label-input"
+              type="text"
+              value="PROD MAIN"
+              placeholder="PROD MAIN"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs font-mono text-emerald-200"
+            />
+          </div>
+
+          <div>
+            <label for="old-channel-source-input" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Old / Source Channel Link or @Handle
+            </label>
+            <input
+              id="old-channel-source-input"
+              type="text"
+              value="https://t.me/OldChannelDemo"
+              placeholder="https://t.me/OldChannelDemo"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-rose-400 focus:outline-none text-xs font-mono text-rose-200"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROFILES & JSON DRAWER / COLLAPSIBLE BAR -->
+    <section id="profiles-json-panel" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border border-cyan-400/35 animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-cyan-300">Rule Profiles &amp; JSON Import / Export</h2>
+          <p class="text-xs text-slate-400">Save multiple rule sets in localStorage or export/import JSON configurations</p>
+        </div>
+        <button id="btn-close-profiles-panel" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+          Hide
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-2">
+          <label for="profile-name-input" class="block text-[11px] font-bold text-amber-300">Save Current Profile</label>
+          <div class="flex gap-2">
+            <input id="profile-name-input" type="text" placeholder="e.g. IPL Matchday Rules" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+            <button id="btn-save-profile" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition">
+              Save
+            </button>
+          </div>
+          <div id="saved-profiles-list" class="space-y-1.5 max-h-32 overflow-y-auto pt-1"></div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-2">
+          <div class="text-[11px] font-bold text-cyan-300">Export Full State JSON</div>
+          <p class="text-[11px] text-slate-400">Download or view all rules, register links, CTA buttons, poster config, and queue items.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btn-export-json-modal" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-200 border border-cyan-400/40 text-xs font-bold transition">
+              View / Copy JSON
+            </button>
+            <button id="btn-download-json-direct" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+              Download .json
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-2">
+          <label for="import-json-textarea" class="block text-[11px] font-bold text-emerald-300">Import JSON Config</label>
+          <textarea id="import-json-textarea" rows="2" placeholder='Paste exported JSON here...' class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:border-emerald-400 focus:outline-none"></textarea>
+          <button id="btn-apply-import-json" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 text-emerald-200 border border-emerald-400/40 text-xs font-bold transition">
+            Import &amp; Apply JSON
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN WORKSPACE GRID -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <!-- LEFT COLUMN (7 cols): Bot Simulator, Fast Add Composer, Rule & Pattern Engine, Poster Studio, CTA & Scheduler -->
+      <div class="xl:col-span-7 space-y-5">
+        <!-- 2. LINK CHANGER BOT SIMULATOR PANEL -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-cyan-400/25">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-amber-400 text-white font-black flex items-center justify-center text-xs shadow">
+                LC
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm sm:text-base font-extrabold text-white">LINK CHANGER</h2>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] font-mono text-slate-300">bot</span>
+                  <span id="bot-live-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/35 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-live-dot"></span>
+                    <span id="bot-status-label">Active</span>
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-400">Interactive Telegram bot command &amp; scan monitor</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-bot-start" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 text-emerald-200 border border-emerald-400/40 text-xs font-extrabold transition active:scale-95">
+                ▶ Start
+              </button>
+              <button id="btn-bot-stop" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-xs font-extrabold transition active:scale-95">
+                ■ Stop
+              </button>
+              <button id="btn-bot-scan-now" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition active:scale-95">
+                Scan Post
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Counters: Scanned / Edited / Links -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-center">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Scanned</div>
+              <div id="stat-scanned" class="text-lg sm:text-xl font-black font-mono text-white mt-0.5">51</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-center">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Edited</div>
+              <div id="stat-edited" class="text-lg sm:text-xl font-black font-mono text-amber-300 mt-0.5">51</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-center">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Links</div>
+              <div id="stat-links" class="text-lg sm:text-xl font-black font-mono text-cyan-300 mt-0.5">60</div>
+            </div>
+          </div>
+
+          <!-- Interactive Channel Link Input & Bot Chat Feed -->
+          <div class="rounded-2xl bg-[#111b2e] border border-slate-800 p-3 space-y-2.5">
+            <div id="bot-chat-log" class="space-y-2 max-h-44 overflow-y-auto pr-1 text-xs">
+              <div class="flex justify-end">
+                <div class="bg-emerald-950/80 border border-emerald-700/40 text-emerald-100 px-3 py-1.5 rounded-2xl rounded-br-sm font-mono">
+                  /start <span class="text-[10px] text-emerald-400/80 ml-1">10:14 AM ✓✓</span>
+                </div>
+              </div>
+              <div class="flex justify-start">
+                <div class="bg-slate-900 border border-slate-700/80 text-slate-100 px-3 py-2 rounded-2xl rounded-bl-sm space-y-1">
+                  <div class="font-semibold text-amber-300">Channel link bhejo:</div>
+                  <div class="font-mono text-[11px] text-cyan-300">
+                    Scanned: <span id="chat-log-scanned">51</span> | Edited: <span id="chat-log-edited">51</span> | Links: <span id="chat-log-links">60</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <form id="bot-channel-form" class="flex flex-col sm:flex-row gap-2 pt-1 border-t border-slate-800/90">
+              <input
+                id="bot-channel-input"
+                type="text"
+                placeholder="Channel link bhejo (e.g. https://t.me/CricXpertsLive or /start)"
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-white"
+              />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs transition active:scale-95 shrink-0">
+                Send to Bot
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. FAST ADD COMPOSER (PHOTO/POSTER + TEXT + REGISTER LINK + PRODUCTION CHANNEL TOGGLE) -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-amber-400/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-1.5">
+                <span>⚡ Fast Add Composer</span>
+              </h2>
+              <p class="text-xs text-slate-400">
+                Add Photo/Poster + Text + Register Link &amp; toggle Production Channel in one step
+              </p>
+            </div>
+
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-cyan-400/35 cursor-pointer select-none">
+              <input id="fast-use-prod-channel" type="checkbox" checked class="accent-cyan-400 rounded" />
+              <span class="text-xs font-bold text-cyan-200">Use Production Channel</span>
+            </label>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-mono text-slate-400">Quick Presets:</span>
+            <button type="button" data-fast-preset="ipl-vip" class="fast-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/35 transition">
+              🏏 IPL VIP Pass
+            </button>
+            <button type="button" data-fast-preset="welcome-bonus" class="fast-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 border border-cyan-400/35 transition">
+              🎁 100% Welcome Bonus
+            </button>
+            <button type="button" data-fast-preset="playing-xi" class="fast-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 border border-emerald-400/35 transition">
+              ⚡ Toss &amp; Playing XI
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="fast-photo-url" class="block text-xs font-semibold text-slate-300 mb-1">
+                Photo / Poster URL or Uploaded Image
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="fast-photo-url"
+                  type="text"
+                  value="https://placehold.co/800x450/091122/f5b942?text=IPL+VIP+PASS+%7C+CRICXPERTS"
+                  placeholder="https://example.com/poster.png"
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-amber-200"
+                />
+                <label for="fast-photo-file" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-400/30 text-xs font-bold cursor-pointer shrink-0 transition">
+                  Upload
+                </label>
+                <input id="fast-photo-file" type="file" accept="image/*" class="hidden" />
+              </div>
+            </div>
+
+            <div>
+              <label for="fast-register-link" class="block text-xs font-semibold text-slate-300 mb-1">
+                Edited Register Link
+              </label>
+              <input
+                id="fast-register-link"
+                type="text"
+                value="https://cricxperts.live/register?ref=IPLVIP"
+                placeholder="https://your-register-link.com"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-cyan-200"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="fast-post-text" class="block text-xs font-semibold text-slate-300 mb-1">
+              Post Text / Caption
+            </label>
+            <textarea
+              id="fast-post-text"
+              rows="3"
+              placeholder="Write your Telegram post text with links..."
+              class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs text-white"
+            >🔥 Matchday Special on @OldChannelDemo (https://t.me/OldChannelDemo)!
+Register Now: https://old-register-demo.com/signup
+Watch &amp; Stats: https://old-stats-demo.com/live</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="fast-add-feedback" class="text-[11px] font-mono text-emerald-300">
+              Ready to push to Live Preview &amp; Batch Queue
+            </span>
+            <div class="flex items-center gap-2">
+              <button id="btn-fast-clear" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                Reset
+              </button>
+              <button id="btn-fast-submit" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-300 hover:from-amber-300 hover:to-cyan-200 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-400/20 transition active:scale-95">
+                ⚡ Add to Preview &amp; Batch Queue
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. RULE & PATTERN ENGINE -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">Rule &amp; Pattern Engine</h2>
+              <p class="text-xs text-slate-400">Register link override, batch/regex URL replacement, UTM tags, domain filters &amp; conflict check</p>
+            </div>
+            <span id="rule-conflict-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/35">
+              0 Conflicts
+            </span>
+          </div>
+
+          <!-- Register Link Replacement Box -->
+          <div class="rounded-xl bg-slate-950/80 border border-amber-400/25 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="global-register-link" class="text-xs font-bold text-amber-300">
+                Global Register Link Replacement
+              </label>
+              <span class="text-[10px] font-mono text-slate-400">Replaces /register, /signup, /join &amp; old register URLs</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                id="old-register-pattern"
+                type="text"
+                value="https://old-register-demo.com/signup"
+                placeholder="Old register URL or keyword"
+                class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-rose-200"
+              />
+              <input
+                id="global-register-link"
+                type="text"
+                value="https://cricxperts.live/register?ref=IPLVIP"
+                placeholder="New register link"
+                class="px-3 py-2 rounded-xl bg-slate-900 border border-amber-400/40 focus:border-amber-300 focus:outline-none text-xs font-mono text-amber-200"
+              />
+            </div>
+          </div>
+
+          <!-- Add Replacement Rule Form -->
+          <form id="add-rule-form" class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-2.5">
+            <div class="text-xs font-bold text-cyan-300">Add Text Link / Pattern Rule</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="rule-label-input" type="text" placeholder="Rule label (e.g. Stream Link)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs text-white" />
+              <input id="rule-find-input" type="text" placeholder="Find URL / text / regex" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-rose-200" />
+              <input id="rule-replace-input" type="text" placeholder="Replace with URL / text" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-cyan-200" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                  <input id="rule-regex-toggle" type="checkbox" class="accent-cyan-400 rounded" />
+                  <span>Regex Mode</span>
+                </label>
+                <span id="regex-validation-status" class="text-[11px] font-mono text-emerald-300">Regex: Valid</span>
+              </div>
+              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs transition active:scale-95">
+                + Add Rule
+              </button>
+            </div>
+          </form>
+
+          <!-- Batch Text Links / URLs Replacement -->
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="batch-url-mappings" class="text-xs font-bold text-slate-200">
+                Batch Text Links / URLs (<span class="font-mono text-cyan-300">old_url =&gt; new_url</span> per line)
+              </label>
+              <button id="btn-apply-batch-urls" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-bold transition">
+                Sync to Rules
+              </button>
+            </div>
+            <textarea
+              id="batch-url-mappings"
+              rows="2"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-cyan-200"
+            >https://old-stats-demo.com/live => https://cricxperts.live/live-stats
+https://old-promo-demo.com/bonus => https://cricxperts.live/bonus</textarea>
+          </div>
+
+          <!-- UTM / Referral Injector & Domain Whitelist / Blacklist -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-300">UTM / Referral Injector</span>
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                  <input id="utm-enabled-toggle" type="checkbox" checked class="accent-amber-400 rounded" />
+                  <span>Active</span>
+                </label>
+              </div>
+              <input
+                id="utm-query-input"
+                type="text"
+                value="utm_source=telegram&utm_medium=channel&ref=cricx_prod"
+                placeholder="utm_source=telegram&ref=prod"
+                class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-amber-200"
+              />
+            </div>
+
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 space-y-2">
+              <span class="block text-xs font-bold text-cyan-300">Domain Whitelist / Blacklist</span>
+              <input
+                id="domain-whitelist-input"
+                type="text"
+                placeholder="Whitelist domains (comma-separated, empty = all)"
+                class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-slate-200"
+              />
+              <input
+                id="domain-blacklist-input"
+                type="text"
+                value="blocked-spam.example"
+                placeholder="Blacklist / skip domains (comma-separated)"
+                class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-400 focus:outline-none text-xs font-mono text-rose-200"
+              />
+            </div>
+          </div>
+
+          <!-- Rule Conflict Details -->
+          <div id="rule-conflict-details" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/35 p-2.5 text-xs text-amber-200"></div>
+
+          <!-- Active Rules List -->
+          <div id="rules-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </section>
+
+        <!-- 5. POSTER / IMAGE OVERLAY & WATERMARK EDITOR -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-cyan-400/25">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">Poster / Image Overlay &amp; Watermark Editor</h2>
+              <p class="text-xs text-slate-400">Customize poster template, watermark, corner badge, opacity &amp; export PNG</p>
+            </div>
+            <button id="btn-download-poster-png" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition active:scale-95">
+              ⬇ Download PNG
+            </button>
+          </div>
+
+          <!-- Template Presets -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-mono text-slate-400">Templates:</span>
+            <button type="button" data-poster-template="gold-stadium" class="poster-template-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/35 transition">
+              Gold Stadium
+            </button>
+            <button type="button" data-poster-template="neon-cyber" class="poster-template-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 border border-cyan-400/35 transition">
+              Neon Cyber
+            </button>
+            <button type="button" data-poster-template="emerald-vip" class="poster-template-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 border border-emerald-400/35 transition">
+              Emerald VIP
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="watermark-text-input" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                Watermark / Badge Text
+              </label>
+              <input
+                id="watermark-text-input"
+                type="text"
+                value="@CricXpertsLive • VERIFIED"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-mono text-amber-200"
+              />
+            </div>
+
+            <div>
+              <label for="badge-position-select" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                Badge Position
+              </label>
+              <select
+                id="badge-position-select"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs text-white"
+              >
+                <option value="top-left">Top Left</option>
+                <option value="top-right">Top Right</option>
+                <option value="bottom-left">Bottom Left</option>
+                <option value="bottom-right" selected>Bottom Right</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="watermark-opacity-range" class="block text-[11px] font-semibold text-slate-300 mb-1">
+                Overlay Opacity: <span id="opacity-value-label" class="font-mono text-cyan-300">75%</span>
+              </label>
+              <input
+                id="watermark-opacity-range"
+                type="range"
+                min="15"
+                max="100"
+                value="75"
+                class="w-full accent-amber-400 mt-2 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <!-- Before / After Poster Comparison -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>BEFORE (Original)</span>
+                <span>RAW</span>
+              </div>
+              <div class="aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
+                <img
+                  id="poster-before-img"
+                  src="https://placehold.co/800x450/091122/f5b942?text=IPL+VIP+PASS+%7C+CRICXPERTS"
+                  alt="Original Poster"
+                  crossorigin="anonymous"
+                  onerror="this.src='https://placehold.co/800x450/0f172a/22d3ee?text=POSTER+PREVIEW'"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-950/80 border border-amber-400/30 p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-mono text-amber-300">
+                <span>AFTER (Edited Overlay)</span>
+                <span id="poster-after-tag">GOLD STADIUM</span>
+              </div>
+              <div id="poster-after-stage" class="relative aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
+                <img
+                  id="poster-after-img"
+                  src="https://placehold.co/800x450/091122/f5b942?text=IPL+VIP+PASS+%7C+CRICXPERTS"
+                  alt="Edited Poster"
+                  crossorigin="anonymous"
+                  onerror="this.src='https://placehold.co/800x450/0f172a/22d3ee?text=POSTER+PREVIEW'"
+                  class="w-full h-full object-cover"
+                />
+                <div id="poster-template-tint" class="absolute inset-0 pointer-events-none transition-all duration-200 bg-gradient-to-tr from-amber-500/20 via-transparent to-cyan-400/15"></div>
+                <div
+                  id="poster-watermark-badge"
+                  class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-amber-400/50 text-[11px] font-mono font-bold text-amber-300 pointer-events-none transition-all duration-200"
+                  style="opacity: 0.75;"
+                >
+                  @CricXpertsLive • VERIFIED
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hidden HTML5 Canvas for PNG Export -->
+          <canvas id="poster-export-canvas" class="hidden"></canvas>
+        </section>
+
+        <!-- 6A. INLINE BUTTON / CTA BUILDER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">Inline Button / CTA Builder</h2>
+              <p class="text-xs text-slate-400">Build Telegram inline URL buttons synced with your register &amp; production channel links</p>
+            </div>
+            <button id="btn-sync-cta-links" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 border border-cyan-400/35 text-xs font-bold transition">
+              Sync Links Now
+            </button>
+          </div>
+
+          <form id="add-cta-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="cta-label-input" type="text" placeholder="Button text (e.g. Join Channel)" class="px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs text-white" />
+            <input id="cta-url-input" type="text" placeholder="https://t.me/CricXpertsLive" class="px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-mono text-cyan-200" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition active:scale-95">
+              + Add CTA Button
+            </button>
+          </form>
+
+          <div id="cta-buttons-list" class="flex flex-wrap gap-2"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): Live Telegram Post Previewer, Scheduler & Auto-Stagger Batch Queue, Change Audit Log -->
+      <div class="xl:col-span-5 space-y-5">
+        <!-- LIVE TELEGRAM POST PREVIEWER -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4 border border-amber-400/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-amber-300">Live Telegram Post Preview</h2>
+              <p class="text-xs text-slate-400">Real-time before/after post text, register link &amp; poster preview</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-copy-plain" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                Copy Plain
+              </button>
+              <button id="btn-copy-markdown" type="button" class="px-2.5 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-200 border border-cyan-400/40 text-xs font-bold transition">
+                Copy MD
+              </button>
+            </div>
+          </div>
+
+          <!-- Sample Post Selector Pills -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-mono text-slate-400">Samples:</span>
+            <button type="button" data-sample-idx="0" class="sample-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition">
+              Post #1
+            </button>
+            <button type="button" data-sample-idx="1" class="sample-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+              Post #2
+            </button>
+            <button type="button" data-sample-idx="2" class="sample-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+              Post #3
+            </button>
+          </div>
+
+          <!-- Raw Input Editor -->
+          <div>
+            <label for="raw-post-editor" class="block text-[11px] font-semibold text-slate-300 mb-1">
+              Source Post Text (Editable)
+            </label>
+            <textarea
+              id="raw-post-editor"
+              rows="3"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs text-slate-200"
+            ></textarea>
+          </div>
+
+          <!-- Telegram Bubble Mockup -->
+          <div class="rounded-2xl bg-[#0e192b] border border-cyan-400/25 p-3.5 space-y-3 shadow-inner">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+              <div class="flex items-center gap-2">
+                <span id="preview-channel-handle" class="text-xs font-extrabold text-amber-300">@CricXpertsLive</span>
+                <span id="preview-channel-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
+                  PROD MAIN
+                </span>
+              </div>
+              <span id="preview-replacements-count" class="text-[11px] font-mono text-cyan-300">0 links edited</span>
+            </div>
+
+            <!-- Preview Poster -->
+            <div class="relative rounded-xl overflow-hidden aspect-video bg-slate-950 border border-slate-800">
+              <img
+                id="preview-post-poster"
+                src="https://placehold.co/800x450/091122/f5b942?text=IPL+VIP+PASS+%7C+CRICXPERTS"
+                alt="Post Poster"
+                onerror="this.src='https://placehold.co/800x450/0f172a/22d3ee?text=POSTER+PREVIEW'"
+                class="w-full h-full object-cover"
+              />
+              <div id="preview-poster-tint" class="absolute inset-0 pointer-events-none bg-gradient-to-tr from-amber-500/20 via-transparent to-cyan-400/15"></div>
+              <div
+                id="preview-poster-watermark"
+                class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-amber-400/50 text-[10px] font-mono font-bold text-amber-300 pointer-events-none"
+                style="opacity: 0.75;"
+              >
+                @CricXpertsLive • VERIFIED
+              </div>
+            </div>
+
+            <!-- Transformed Post Text -->
+            <div id="preview-transformed-text" class="text-xs leading-relaxed text-slate-100 whitespace-pre-wrap break-words font-sans"></div>
+
+            <!-- Inline Buttons Preview -->
+            <div id="preview-inline-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
+          </div>
+        </section>
+
+        <!-- 6B. POST SCHEDULER & AUTO-STAGGER BATCH QUEUE -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">Post Scheduler &amp; Auto-Stagger Queue</h2>
+              <p class="text-xs text-slate-400">Batch process queued posts with stagger delay, status badges &amp; CSV/JSON export</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-batch-run" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold transition active:scale-95">
+                ▶ Run Batch
+              </button>
+              <button id="btn-batch-pause" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 text-xs font-bold transition">
+                ⏸ Pause
+              </button>
+              <button id="btn-batch-reset" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Scheduler & Export Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+            <div>
+              <label for="stagger-delay-input" class="block text-[10px] font-mono text-slate-400 mb-1">
+                Stagger Delay (sec)
+              </label>
+              <input id="stagger-delay-input" type="number" min="1" max="60" value="2" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-cyan-200 focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="schedule-start-time" class="block text-[10px] font-mono text-slate-400 mb-1">
+                Schedule Start
+              </label>
+              <input id="schedule-start-time" type="datetime-local" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-amber-200 focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div class="flex flex-col justify-end">
+              <div class="flex gap-1.5">
+                <button id="btn-export-queue-csv" type="button" class="flex-1 px-2.5 py-1.5 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 border border-cyan-400/35 text-xs font-bold transition">
+                  Export CSV
+                </button>
+                <button id="btn-export-queue-json" type="button" class="flex-1 px-2.5 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/35 text-xs font-bold transition">
+                  Export JSON
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Queue List -->
+          <div id="batch-queue-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </section>
+
+        <!-- 6C. CHANGE AUDIT LOG -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">Change Audit Log</h2>
+              <p class="text-xs text-slate-400">Live record of channel switches, rule edits &amp; batch updates</p>
+            </div>
+            <button id="btn-clear-audit-log" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+              Clear Log
+            </button>
+          </div>
+          <div id="audit-log-list" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'link_changer_studio_v1';
+      const PROFILES_KEY = 'link_changer_studio_profiles_v1';
+
+      const PROD_PRESETS = {
+        main: {
+          url: 'https://t.me/CricXpertsLive',
+          handle: '@CricXpertsLive',
+          label: 'PROD MAIN'
+        },
+        vip: {
+          url: 'https://t.me/CricXpertsVIP',
+          handle: '@CricXpertsVIP',
+          label: 'PROD VIP'
+        },
+        backup: {
+          url: 'https://t.me/CricXpertsProdBackup',
+          handle: '@CricXpertsProdBackup',
+          label: 'PROD BACKUP'
+        }
+      };
+
+      const FAST_PRESETS = {
+        'ipl-vip': {
+          photoUrl: 'https://placehold.co/800x450/091122/f5b942?text=IPL+VIP+PASS+%7C+CRICXPERTS',
+          registerLink: 'https://cricxperts.live/register?pass=IPLVIP',
+          text: '🏏 IPL VIP Match Pass Live on @OldChannelDemo (https://t.me/OldChannelDemo)!\nRegister Now: https://old-register-demo.com/signup\nLive Match Center: https://old-stats-demo.com/live'
+        },
+        'welcome-bonus': {
+          photoUrl: 'https://placehold.co/800x450/071e26/22d3ee?text=100%25+WELCOME+BONUS+%7C+VIP',
+          registerLink: 'https://cricxperts.live/register?bonus=100PCT',
+          text: '🎁 100% Welcome Bonus Unlocked via @OldChannelDemo (https://t.me/OldChannelDemo)!\nClaim Register Link: https://old-register-demo.com/signup\nBonus Details: https://old-promo-demo.com/bonus'
+        },
+        'playing-xi': {
+          photoUrl: 'https://placehold.co/800x450/072119/34d399?text=TOSS+%26+PLAYING+XI+UPDATE',
+          registerLink: 'https://cricxperts.live/register?xi=LIVE',
+          text: '⚡ Toss & Playing XI Confirmed! Full analysis on @OldChannelDemo (https://t.me/OldChannelDemo).\nRegister Here: https://old-register-demo.com/signup\nPitch & Squad: https://old-stats-demo.com/live'
+        }
+      };
+
+      const POSTER_TEMPLATES = {
+        'gold-stadium': {
+          name: 'GOLD STADIUM',
+          tintClass: 'bg-gradient-to-tr from-amber-500/25 via-transparent to-cyan-400/15',
+          badgeClass: 'bg-slate-950/85 border-amber-400/60 text-amber-300',
+          canvasGrad: ['rgba(245, 185, 66, 0.28)', 'rgba(34, 211, 238, 0.12)'],
+          accentHex: '#f5b942'
+        },
+        'neon-cyber': {
+          name: 'NEON CYBER',
+          tintClass: 'bg-gradient-to-br from-cyan-400/25 via-fuchsia-500/10 to-slate-950/35',
+          badgeClass: 'bg-slate-950/90 border-cyan-300/70 text-cyan-200',
+          canvasGrad: ['rgba(34, 211, 238, 0.30)', 'rgba(217, 70, 239, 0.14)'],
+          accentHex: '#22d3ee'
+        },
+        'emerald-vip': {
+          name: 'EMERALD VIP',
+          tintClass: 'bg-gradient-to-tr from-emerald-500/25 via-transparent to-amber-400/15',
+          badgeClass: 'bg-slate-950/85 border-emerald-400/60 text-emerald-300',
+          canvasGrad: ['rgba(16, 185, 129, 0.28)', 'rgba(245, 185, 66, 0.14)'],
+          accentHex: '#34d399'
+        }
+      };
+
+      function createDefaultState() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() + 10);
+        const localISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+        return {
+          prodChannelUrl: 'https://t.me/CricXpertsLive',
+          prodChannelHandle: '@CricXpertsLive',
+          prodChannelLabel: 'PROD MAIN',
+          oldChannelSource: 'https://t.me/OldChannelDemo',
+          botActive: true,
+          botStats: {
+            scanned: 51,
+            edited: 51,
+            links: 60
+          },
+          oldRegisterPattern: 'https://old-register-demo.com/signup',
+          globalRegisterLink: 'https://cricxperts.live/register?ref=IPLVIP',
+          utmEnabled: true,
+          utmQuery: 'utm_source=telegram&utm_medium=channel&ref=cricx_prod',
+          domainWhitelist: '',
+          domainBlacklist: 'blocked-spam.example',
+          rules: [
+            {
+              id: 'rule-prod-channel',
+              label: 'Production Channel Swap',
+              find: 'https://t.me/OldChannelDemo',
+              replace: 'https://t.me/CricXpertsLive',
+              isRegex: false,
+              enabled: true
+            },
+            {
+              id: 'rule-register-main',
+              label: 'Register Link Override',
+              find: 'https://old-register-demo.com/signup',
+              replace: 'https://cricxperts.live/register?ref=IPLVIP',
+              isRegex: false,
+              enabled: true
+            },
+            {
+              id: 'rule-stats-url',
+              label: 'Live Stats URL',
+              find: 'https://old-stats-demo.com/live',
+              replace: 'https://cricxperts.live/live-stats',
+              isRegex: false,
+              enabled: true
+            },
+            {
+              id: 'rule-promo-url',
+              label: 'Promo Bonus URL',
+              find: 'https://old-promo-demo.com/bonus',
+              replace: 'https://cricxperts.live/bonus',
+              isRegex: false,
+              enabled: true
+            }
+          ],
+          poster: {
+            imageUrl: 'https://placehold.co/800x450/091122/f5b942?text=IPL+VIP+PASS+%7C+CRICXPERTS',
+            template: 'gold-stadium',
+            watermarkText: '@CricXpertsLive • VERIFIED',
+            badgePosition: 'bottom-right',
+            opacity: 75
+          },
+          ctaButtons: [
+            { id: 'cta-1', label: '⚡ Join @CricXpertsLive', url: 'https://t.me/CricXpertsLive' },
+            { id: 'cta-2', label: '📝 Register VIP Now', url: 'https://cricxperts.live/register?ref=IPLVIP' }
+          ],
+          activeSampleIdx: 0,
+          samplePosts: [
+            {
+              title: 'Matchday VIP',
+              rawText: '🏏 Big Match Alert on @OldChannelDemo (https://t.me/OldChannelDemo)!\nRegister Now: https://old-register-demo.com/signup\nLive Stats: https://old-stats-demo.com/live',
+              posterUrl: 'https://placehold.co/800x450/091122/f5b942?text=IPL+VIP+PASS+%7C+CRICXPERTS'
+            },
+            {
+              title: 'Bonus Drop',
+              rawText: '🎁 Exclusive Welcome Offer via @OldChannelDemo (https://t.me/OldChannelDemo)!\nCreate Account: https://old-register-demo.com/signup\nOffer Page: https://old-promo-demo.com/bonus',
+              posterUrl: 'https://placehold.co/800x450/071e26/22d3ee?text=100%25+WELCOME+BONUS+%7C+VIP'
+            },
+            {
+              title: 'Toss & XI',
+              rawText: '⚡ Toss & Playing XI Out! Follow @OldChannelDemo (https://t.me/OldChannelDemo) for updates.\nRegister Link: https://old-register-demo.com/signup\nMatch Tracker: https://old-stats-demo.com/live',
+              posterUrl: 'https://placehold.co/800x450/072119/34d399?text=TOSS+%26+PLAYING+XI+UPDATE'
+            }
+          ],
+          rawPost: '🏏 Big Match Alert on @OldChannelDemo (https://t.me/OldChannelDemo)!\nRegister Now: https://old-register-demo.com/signup\nLive Stats: https://old-stats-demo.com/live',
+          staggerDelay: 2,
+          scheduleStart: localISO,
+          queue: [
+            {
+              id: 'q-1',
+              title: 'Matchday VIP Pass',
+              rawText: '🏏 Big Match Alert on @OldChannelDemo (https://t.me/OldChannelDemo)! Register: https://old-register-demo.com/signup',
+              posterUrl: 'https://placehold.co/800x450/091122/f5b942?text=IPL+VIP+PASS+%7C+CRICXPERTS',
+              status: 'Edited',
+              linksChanged: 2
+            },
+            {
+              id: 'q-2',
+              title: 'Welcome Bonus Promo',
+              rawText: '🎁 Bonus Drop on https://t.me/OldChannelDemo | Signup: https://old-register-demo.com/signup | Promo: https://old-promo-demo.com/bonus',
+              posterUrl: 'https://placehold.co/800x450/071e26/22d3ee?text=100%25+WELCOME+BONUS+%7C+VIP',
+              status: 'Queued',
+              linksChanged: 0
+            },
+            {
+              id: 'q-3',
+              title: 'Blocked Spam Link Check',
+              rawText: 'Check https://blocked-spam.example/offer before match starts.',
+              posterUrl: 'https://placehold.co/800x450/072119/34d399?text=TOSS+%26+PLAYING+XI+UPDATE',
+              status: 'Queued',
+              linksChanged: 0
+            }
+          ],
+          auditLog: [
+            {
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+              action: 'Production Channel Ready',
+              detail: '@CricXpertsLive (https://t.me/CricXpertsLive) [PROD MAIN]',
+              accent: 'cyan'
+            }
+          ]
+        };
+      }
+
+      let state = loadInitialState();
+      let snapshots = [];
+      let batchTimer = null;
+      let batchPaused = false;
+      let currentModalDownload = null;
+
+      function loadInitialState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return Object.assign(createDefaultState(), parsed, {
+              botStats: Object.assign(createDefaultState().botStats, parsed.botStats || {}),
+              poster: Object.assign(createDefaultState().poster, parsed.poster || {})
+            });
+          }
+        } catch (err) {
+          console.warn('Failed to load state from localStorage:', err);
+        }
+        return createDefaultState();
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Failed to save state to localStorage:', err);
+        }
+      }
+
+      function showToast(message, tone = 'amber') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toneClasses = {
+          amber: 'border-amber-400/50 bg-slate-900/95 text-amber-200',
+          cyan: 'border-cyan-400/50 bg-slate-900/95 text-cyan-200',
+          emerald: 'border-emerald-400/50 bg-slate-900/95 text-emerald-200',
+          rose: 'border-rose-400/50 bg-slate-900/95 text-rose-200'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-bold shadow-xl animate-fade-in ${toneClasses[tone] || toneClasses.amber}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          toast.style.transition = 'all 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function addAuditEntry(action, detail, accent = 'amber') {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        state.auditLog.unshift({ time, action, detail, accent });
+        if (state.auditLog.length > 50) {
+          state.auditLog = state.auditLog.slice(0, 50);
+        }
+        renderAuditLog();
+        persistState();
+      }
+
+      function saveSnapshot(label = 'Snapshot') {
+        snapshots.unshift({
+          label: `${label} #${snapshots.length + 1}`,
+          data: JSON.parse(JSON.stringify(state))
+        });
+        if (snapshots.length > 15) snapshots.pop();
+        updateUndoLabel();
+        showToast(`Saved ${label}`, 'cyan');
+      }
+
+      function undoSnapshot() {
+        if (!snapshots.length) {
+          showToast('No snapshots to undo', 'rose');
+          return;
+        }
+        const snap = snapshots.shift();
+        state = snap.data;
+        updateUndoLabel();
+        syncAllInputsFromState();
+        renderAll();
+        persistState();
+        showToast(`Restored ${snap.label}`, 'amber');
+      }
+
+      function updateUndoLabel() {
+        const el = document.getElementById('undo-count-label');
+        if (el) el.textContent = String(snapshots.length);
+      }
+
+      function normalizeChannelHandle(handleInput, urlInput) {
+        const rawHandle = (handleInput || '').trim();
+        if (rawHandle) {
+          return rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
+        }
+        const match = (urlInput || '').match(/t\.me\/([A-Za-z0-9_]+)/i);
+        return match ? `@${match[1]}` : '@CricXpertsLive';
+      }
+
+      function normalizeChannelUrl(urlInput, handleInput) {
+        const rawUrl = (urlInput || '').trim();
+        if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+        const slug = (rawUrl || handleInput || 'CricXpertsLive').replace(/^@+/, '').replace(/^t\.me\//i, '').trim() || 'CricXpertsLive';
+        return `https://t.me/${slug}`;
+      }
+
+      function appendUtmToUrl(urlStr) {
+        if (!state.utmEnabled || !state.utmQuery.trim()) return urlStr;
+        try {
+          const cleanQuery = state.utmQuery.trim().replace(/^[?&]+/, '');
+          if (!cleanQuery) return urlStr;
+          const sep = urlStr.includes('?') ? '&' : '?';
+          return `${urlStr}${sep}${cleanQuery}`;
+        } catch (_) {
+          return urlStr;
+        }
+      }
+
+      function isDomainAllowed(urlStr) {
+        try {
+          const parsed = new URL(urlStr);
+          const host = parsed.hostname.toLowerCase();
+
+          const blacklist = (state.domainBlacklist || '')
+            .split(',')
+            .map((d) => d.trim().toLowerCase())
+            .filter(Boolean);
+          if (blacklist.some((b) => host === b || host.endsWith(`.${b}`))) {
+            return false;
+          }
+
+          const whitelist = (state.domainWhitelist || '')
+            .split(',')
+            .map((d) => d.trim().toLowerCase())
+            .filter(Boolean);
+          if (whitelist.length > 0) {
+            return whitelist.some((w) => host === w || host.endsWith(`.${w}`));
+          }
+
+          return true;
+        } catch (_) {
+          return true;
+        }
+      }
+
+      function processPostText(rawText) {
+        if (!rawText) return { text: '', changedCount: 0, skippedDomains: 0 };
+        let output = rawText;
+        let changedCount = 0;
+        let skippedDomains = 0;
+
+        // Check if text contains blacklisted URLs
+        const urlMatches = output.match(/https?:\/\/[^\s)]+/gi) || [];
+        urlMatches.forEach((u) => {
+          if (!isDomainAllowed(u)) {
+            skippedDomains += 1;
+          }
+        });
+
+        // Apply enabled rules
+        state.rules.forEach((rule) => {
+          if (!rule.enabled || !rule.find) return;
+          if (rule.isRegex) {
+            try {
+              const rx = new RegExp(rule.find, 'gi');
+              const matches = output.match(rx);
+              if (matches && matches.length) {
+                const targetVal = /^https?:\/\//i.test(rule.replace) ? appendUtmToUrl(rule.replace) : rule.replace;
+                output = output.replace(rx, targetVal);
+                changedCount += matches.length;
+              }
+            } catch (_) {
+              // Invalid regex ignored safely during runtime
+            }
+          } else {
+            const escaped = rule.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const rx = new RegExp(escaped, 'gi');
+            const matches = output.match(rx);
+            if (matches && matches.length) {
+              const targetVal = /^https?:\/\//i.test(rule.replace) ? appendUtmToUrl(rule.replace) : rule.replace;
+              output = output.replace(rx, targetVal);
+              changedCount += matches.length;
+            }
+          }
+        });
+
+        // Also handle old register pattern -> global register link if not already matched
+        if (state.oldRegisterPattern && state.globalRegisterLink) {
+          const escapedOldReg = state.oldRegisterPattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const regRx = new RegExp(escapedOldReg, 'gi');
+          const regMatches = output.match(regRx);
+          if (regMatches && regMatches.length) {
+            output = output.replace(regRx, appendUtmToUrl(state.globalRegisterLink));
+            changedCount += regMatches.length;
+          }
+        }
+
+        // Also swap old channel source URL / @handle if present
+        if (state.oldChannelSource) {
+          const oldSrc = state.oldChannelSource.trim();
+          const oldSlug = oldSrc.replace(/^https?:\/\/t\.me\//i, '').replace(/^@+/, '').split(/[/?#]/)[0];
+          if (oldSrc) {
+            const srcRx = new RegExp(oldSrc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+            const m1 = output.match(srcRx);
+            if (m1) {
+              output = output.replace(srcRx, state.prodChannelUrl);
+              changedCount += m1.length;
+            }
+          }
+          if (oldSlug) {
+            const handleRx = new RegExp(`@${oldSlug}\\b`, 'gi');
+            const m2 = output.match(handleRx);
+            if (m2) {
+              output = output.replace(handleRx, state.prodChannelHandle);
+              changedCount += m2.length;
+            }
+          }
+        }
+
+        return { text: output, changedCount, skippedDomains };
+      }
+
+      function instantApplyProductionChannelToAll() {
+        saveSnapshot('Before Prod Channel Apply');
+
+        const urlInput = document.getElementById('prod-channel-url-input');
+        const handleInput = document.getElementById('prod-channel-handle-input');
+        const labelInput = document.getElementById('prod-channel-label-input');
+        const oldSourceInput = document.getElementById('old-channel-source-input');
+
+        state.prodChannelUrl = normalizeChannelUrl(urlInput ? urlInput.value : state.prodChannelUrl, handleInput ? handleInput.value : state.prodChannelHandle);
+        state.prodChannelHandle = normalizeChannelHandle(handleInput ? handleInput.value : state.prodChannelHandle, state.prodChannelUrl);
+        state.prodChannelLabel = ((labelInput ? labelInput.value : state.prodChannelLabel) || 'PROD MAIN').trim().toUpperCase();
+        state.oldChannelSource = (oldSourceInput ? oldSourceInput.value : state.oldChannelSource || 'https://t.me/OldChannelDemo').trim();
+
+        // Update or insert the Production Channel Swap rule
+        let chanRule = state.rules.find((r) => r.id === 'rule-prod-channel');
+        if (!chanRule) {
+          chanRule = {
+            id: 'rule-prod-channel',
+            label: 'Production Channel Swap',
+            find: state.oldChannelSource,
+            replace: state.prodChannelUrl,
+            isRegex: false,
+            enabled: true
+          };
+          state.rules.unshift(chanRule);
+        } else {
+          chanRule.find = state.oldChannelSource;
+          chanRule.replace = state.prodChannelUrl;
+          chanRule.enabled = true;
+        }
+
+        // Update CTA buttons pointing to telegram channels
+        state.ctaButtons = state.ctaButtons.map((btn, idx) => {
+          if (idx === 0 || /t\.me\/|channel|join/i.test(btn.url) || /channel|join/i.test(btn.label)) {
+            return {
+              ...btn,
+              label: `⚡ Join ${state.prodChannelHandle}`,
+              url: state.prodChannelUrl
+            };
+          }
+          return btn;
+        });
+
+        // Update poster watermark if it had previous channel handle
+        if (!state.poster.watermarkText || state.poster.watermarkText.includes('@')) {
+          state.poster.watermarkText = `${state.prodChannelHandle} • VERIFIED`;
+        }
+
+        // Transform active rawPost & queue items immediately
+        const transformedActive = processPostText(state.rawPost);
+        state.rawPost = transformedActive.text;
+
+        state.queue = state.queue.map((item) => {
+          const res = processPostText(item.rawText);
+          if (res.changedCount > 0) {
+            return {
+              ...item,
+              rawText: res.text,
+              status: 'Edited',
+              linksChanged: item.linksChanged + res.changedCount
+            };
+          }
+          return item;
+        });
+
+        state.botStats.scanned += 1;
+        state.botStats.edited += 1;
+        state.botStats.links += Math.max(1, transformedActive.changedCount);
+
+        syncAllInputsFromState();
+        renderAll();
+        persistState();
+
+        addAuditEntry(
+          `Instant Prod Apply [${state.prodChannelLabel}]`,
+          `Updated posts, rules & buttons to ${state.prodChannelHandle} (${state.prodChannelUrl})`,
+          'emerald'
+        );
+        showToast(`Applied ${state.prodChannelHandle} across posts, rules & buttons!`, 'emerald');
+      }
+
+      function checkRuleConflicts() {
+        const badge = document.getElementById('rule-conflict-badge');
+        const detailsBox = document.getElementById('rule-conflict-details');
+        if (!badge || !detailsBox) return;
+
+        const conflicts = [];
+        const activeRules = state.rules.filter((r) => r.enabled && r.find);
+
+        for (let i = 0; i < activeRules.length; i++) {
+          for (let j = i + 1; j < activeRules.length; j++) {
+            const a = activeRules[i];
+            const b = activeRules[j];
+            if (a.find.toLowerCase() === b.find.toLowerCase() && a.replace !== b.replace) {
+              conflicts.push(`Duplicate pattern "${a.find}" has different targets ("${a.replace}" vs "${b.replace}").`);
+            } else if (
+              !a.isRegex &&
+              !b.isRegex &&
+              (a.find.toLowerCase().includes(b.find.toLowerCase()) || b.find.toLowerCase().includes(a.find.toLowerCase())) &&
+              a.replace !== b.replace
+            ) {
+              conflicts.push(`Overlapping patterns "${a.label}" and "${b.label}" may order-depend.`);
+            }
+          }
+        }
+
+        if (conflicts.length === 0) {
+          badge.textContent = '0 Conflicts';
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/35';
+          detailsBox.classList.add('hidden');
+          detailsBox.textContent = '';
+        } else {
+          badge.textContent = `${conflicts.length} Conflict${conflicts.length > 1 ? 's' : ''}`;
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-400/50';
+          detailsBox.classList.remove('hidden');
+          detailsBox.innerHTML = conflicts.map((c) => `<div>• ${escapeHtml(c)}</div>`).join('');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderHeaderAndBot() {
+        document.getElementById('header-prod-label-badge').textContent = state.prodChannelLabel || 'PROD MAIN';
+        document.getElementById('header-channel-handle-badge').textContent = state.prodChannelHandle;
+        document.getElementById('header-channel-url-badge').textContent = state.prodChannelUrl;
+
+        const statusText = state.botActive ? 'Active' : 'Stopped';
+        document.getElementById('bot-status-label').textContent = statusText;
+
+        const pill = document.getElementById('bot-live-pill');
+        if (state.botActive) {
+          pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/15 text-emerald-300 border border-emerald-400/35 flex items-center gap-1.5';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-live-dot"></span><span>Active</span>';
+        } else {
+          pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35 flex items-center gap-1.5';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>Stopped</span>';
+        }
+
+        document.getElementById('stat-scanned').textContent = String(state.botStats.scanned);
+        document.getElementById('stat-edited').textContent = String(state.botStats.edited);
+        document.getElementById('stat-links').textContent = String(state.botStats.links);
+        document.getElementById('chat-log-scanned').textContent = String(state.botStats.scanned);
+        document.getElementById('chat-log-edited').textContent = String(state.botStats.edited);
+        document.getElementById('chat-log-links').textContent = String(state.botStats.links);
+      }
+
+      function renderRulesList() {
+        const container = document.getElementById('rules-list');
+        if (!container) return;
+
+        if (!state.rules.length) {
+          container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">No custom rules added yet.</div>';
+          checkRuleConflicts();
+          return;
+        }
+
+        container.innerHTML = state.rules
+          .map(
+            (rule) => `
+          <div class="rounded-xl bg-slate-950/90 border ${rule.enabled ? 'border-slate-800' : 'border-slate-800/40 opacity-60'} p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(rule.label || 'Rule')}</span>
+                ${rule.isRegex ? '<span class="px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 text-[10px] font-mono">REGEX</span>' : ''}
+              </div>
+              <div class="text-[11px] font-mono text-slate-400 truncate">
+                <span class="text-rose-300">${escapeHtml(rule.find)}</span>
+                <span class="text-slate-500 mx-1">→</span>
+                <span class="text-cyan-300">${escapeHtml(rule.replace)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-toggle-rule="${rule.id}" class="toggle-rule-btn px-2 py-1 rounded-lg text-[11px] font-bold ${
+                rule.enabled ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-400'
+              }">
+                ${rule.enabled ? 'ON' : 'OFF'}
+              </button>
+              <button type="button" data-delete-rule="${rule.id}" class="delete-rule-btn px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold">
+                ✕
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        container.querySelectorAll('.toggle-rule-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-toggle-rule');
+            const target = state.rules.find((r) => r.id === id);
+            if (target) {
+              target.enabled = !target.enabled;
+              renderRulesList();
+              renderLivePreview();
+              persistState();
+            }
+          });
+        });
+
+        container.querySelectorAll('.delete-rule-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            saveSnapshot('Delete Rule');
+            const id = btn.getAttribute('data-delete-rule');
+            state.rules = state.rules.filter((r) => r.id !== id);
+            renderRulesList();
+            renderLivePreview();
+            persistState();
+            showToast('Rule removed', 'amber');
+          });
+        });
+
+        checkRuleConflicts();
+      }
+
+      function getBadgePositionClasses(pos) {
+        switch (pos) {
+          case 'top-left':
+            return 'top-3 left-3 bottom-auto right-auto';
+          case 'top-right':
+            return 'top-3 right-3 bottom-auto left-auto';
+          case 'bottom-left':
+            return 'bottom-3 left-3 top-auto right-auto';
+          case 'bottom-right':
+          default:
+            return 'bottom-3 right-3 top-auto left-auto';
+        }
+      }
+
+      function renderPosterEditor() {
+        const tpl = POSTER_TEMPLATES[state.poster.template] || POSTER_TEMPLATES['gold-stadium'];
+        const posClass = getBadgePositionClasses(state.poster.badgePosition);
+        const opacityDecimal = Math.max(0.15, Math.min(1, Number(state.poster.opacity || 75) / 100));
+
+        document.getElementById('opacity-value-label').textContent = `${state.poster.opacity}%`;
+        document.getElementById('poster-after-tag').textContent = tpl.name;
+
+        const beforeImg = document.getElementById('poster-before-img');
+        const afterImg = document.getElementById('poster-after-img');
+        const previewImg = document.getElementById('preview-post-poster');
+
+        if (beforeImg) beforeImg.src = state.poster.imageUrl;
+        if (afterImg) afterImg.src = state.poster.imageUrl;
+        if (previewImg) previewImg.src = state.poster.imageUrl;
+
+        const afterTint = document.getElementById('poster-template-tint');
+        const previewTint = document.getElementById('preview-poster-tint');
+        if (afterTint) afterTint.className = `absolute inset-0 pointer-events-none transition-all duration-200 ${tpl.tintClass}`;
+        if (previewTint) previewTint.className = `absolute inset-0 pointer-events-none transition-all duration-200 ${tpl.tintClass}`;
+
+        const afterBadge = document.getElementById('poster-watermark-badge');
+        const previewBadge = document.getElementById('preview-poster-watermark');
+        if (afterBadge) {
+          afterBadge.textContent = state.poster.watermarkText || state.prodChannelHandle;
+          afterBadge.style.opacity = String(opacityDecimal);
+          afterBadge.className = `absolute ${posClass} px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold pointer-events-none transition-all duration-200 ${tpl.badgeClass}`;
+        }
+        if (previewBadge) {
+          previewBadge.textContent = state.poster.watermarkText || state.prodChannelHandle;
+          previewBadge.style.opacity = String(opacityDecimal);
+          previewBadge.className = `absolute ${posClass} px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold pointer-events-none transition-all duration-200 ${tpl.badgeClass}`;
+        }
+      }
+
+      function renderCtaButtons() {
+        const listEl = document.getElementById('cta-buttons-list');
+        const previewEl = document.getElementById('preview-inline-buttons');
+
+        if (listEl) {
+          listEl.innerHTML = state.ctaButtons
+            .map(
+              (btn) => `
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700/90 text-xs">
+              <span class="font-bold text-amber-300">${escapeHtml(btn.label)}</span>
+              <span class="font-mono text-[11px] text-cyan-300 truncate max-w-[140px]">${escapeHtml(btn.url)}</span>
+              <button type="button" data-del-cta="${btn.id}" class="del-cta-btn text-rose-400 hover:text-rose-300 font-bold">✕</button>
+            </div>
+          `
+            )
+            .join('');
+
+          listEl.querySelectorAll('.del-cta-btn').forEach((delBtn) => {
+            delBtn.addEventListener('click', () => {
+              const id = delBtn.getAttribute('data-del-cta');
+              state.ctaButtons = state.ctaButtons.filter((b) => b.id !== id);
+              renderCtaButtons();
+              persistState();
+            });
+          });
+        }
+
+        if (previewEl) {
+          previewEl.innerHTML = state.ctaButtons
+            .map(
+              (btn) => `
+            <a
+              href="${escapeHtml(btn.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 border border-cyan-400/30 text-center text-xs font-extrabold text-cyan-200 truncate transition"
+            >
+              ${escapeHtml(btn.label)}
+            </a>
+          `
+            )
+            .join('');
+        }
+      }
+
+      function renderLivePreview() {
+        const rawEditor = document.getElementById('raw-post-editor');
+        if (rawEditor && document.activeElement !== rawEditor) {
+          rawEditor.value = state.rawPost;
+        }
+
+        document.getElementById('preview-channel-handle').textContent = state.prodChannelHandle;
+        document.getElementById('preview-channel-badge').textContent = state.prodChannelLabel || 'PROD MAIN';
+
+        const result = processPostText(state.rawPost);
+        document.getElementById('preview-replacements-count').textContent =
+          `${result.changedCount} link${result.changedCount === 1 ? '' : 's'} edited` +
+          (result.skippedDomains ? ` • ${result.skippedDomains} blocked` : '');
+
+        // Highlight URLs & @handles in preview
+        const formattedHtml = escapeHtml(result.text).replace(
+          /(https?:\/\/[^\s<]+|@[A-Za-z0-9_]+)/g,
+          '<span class="text-cyan-300 font-mono underline decoration-cyan-400/40">$1</span>'
+        );
+        document.getElementById('preview-transformed-text').innerHTML = formattedHtml;
+
+        // Update sample pill active styles
+        document.querySelectorAll('.sample-pill-btn').forEach((pill) => {
+          const idx = Number(pill.getAttribute('data-sample-idx'));
+          if (idx === state.activeSampleIdx) {
+            pill.className = 'sample-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+          } else {
+            pill.className = 'sample-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition';
+          }
+        });
+      }
+
+      function getStatusBadgeClass(status) {
+        switch (status) {
+          case 'Edited':
+            return 'bg-emerald-400/15 text-emerald-300 border-emerald-400/35';
+          case 'Skipped':
+            return 'bg-amber-400/15 text-amber-200 border-amber-400/35';
+          case 'Error':
+            return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+          case 'Queued':
+          default:
+            return 'bg-cyan-400/15 text-cyan-200 border-cyan-400/35';
+        }
+      }
+
+      function renderBatchQueue() {
+        const container = document.getElementById('batch-queue-list');
+        if (!container) return;
+
+        if (!state.queue.length) {
+          container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Batch queue is empty.</div>';
+          return;
+        }
+
+        container.innerHTML = state.queue
+          .map((item, idx) => {
+            const previewRes = processPostText(item.rawText);
+            return `
+            <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-[11px] font-mono text-slate-500">#${idx + 1}</span>
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(item.title || 'Post')}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${getStatusBadgeClass(item.status)}">
+                    ${escapeHtml(item.status)}
+                  </span>
+                  <button type="button" data-load-queue="${item.id}" class="load-queue-btn px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300">
+                    Preview
+                  </button>
+                  <button type="button" data-del-queue="${item.id}" class="del-queue-btn px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[10px] font-bold text-rose-300">
+                    ✕
+                  </button>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-300 line-clamp-2">${escapeHtml(previewRes.text)}</div>
+            </div>
+          `;
+          })
+          .join('');
+
+        container.querySelectorAll('.load-queue-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-load-queue');
+            const found = state.queue.find((q) => q.id === id);
+            if (found) {
+              state.rawPost = found.rawText;
+              if (found.posterUrl) {
+                state.poster.imageUrl = found.posterUrl;
+                const urlEl = document.getElementById('fast-photo-url');
+                if (urlEl) urlEl.value = found.posterUrl;
+              }
+              renderPosterEditor();
+              renderLivePreview();
+              persistState();
+              showToast(`Loaded "${found.title}" into preview`, 'cyan');
+            }
+          });
+        });
+
+        container.querySelectorAll('.del-queue-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-queue');
+            state.queue = state.queue.filter((q) => q.id !== id);
+            renderBatchQueue();
+            persistState();
+          });
+        });
+      }
+
+      function renderAuditLog() {
+        const container = document.getElementById('audit-log-list');
+        if (!container) return;
+
+        if (!state.auditLog.length) {
+          container.innerHTML = '<div class="text-xs text-slate-500 text-center py-3">No audit entries yet.</div>';
+          return;
+        }
+
+        container.innerHTML = state.auditLog
+          .map(
+            (entry) => `
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 px-3 py-2 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-amber-200 truncate">${escapeHtml(entry.action)}</div>
+              <div class="text-[11px] text-slate-400 break-words">${escapeHtml(entry.detail)}</div>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(entry.time)}</span>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      function renderAll() {
+        renderHeaderAndBot();
+        renderRulesList();
+        renderPosterEditor();
+        renderCtaButtons();
+        renderLivePreview();
+        renderBatchQueue();
+        renderAuditLog();
+      }
+
+      function syncAllInputsFromState() {
+        const map = [
+          ['prod-channel-url-input', state.prodChannelUrl],
+          ['prod-channel-handle-input', state.prodChannelHandle],
+          ['prod-channel-label-input', state.prodChannelLabel],
+          ['old-channel-source-input', state.oldChannelSource],
+          ['old-register-pattern', state.oldRegisterPattern],
+          ['global-register-link', state.globalRegisterLink],
+          ['fast-register-link', state.globalRegisterLink],
+          ['utm-query-input', state.utmQuery],
+          ['domain-whitelist-input', state.domainWhitelist],
+          ['domain-blacklist-input', state.domainBlacklist],
+          ['fast-photo-url', state.poster.imageUrl],
+          ['watermark-text-input', state.poster.watermarkText],
+          ['badge-position-select', state.poster.badgePosition],
+          ['watermark-opacity-range', state.poster.opacity],
+          ['raw-post-editor', state.rawPost],
+          ['stagger-delay-input', state.staggerDelay],
+          ['schedule-start-time', state.scheduleStart]
+        ];
+        map.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val;
+        });
+        const utmToggle = document.getElementById('utm-enabled-toggle');
+        if (utmToggle) utmToggle.checked = Boolean(state.utmEnabled);
+      }
+
+      // Batch Processor Logic
+      function stopBatchTimer() {
+        if (batchTimer) {
+          clearInterval(batchTimer);
+          batchTimer = null;
+        }
+      }
+
+      function runBatchQueue() {
+        stopBatchTimer();
+        batchPaused = false;
+
+        const delaySec = Math.max(1, Number(document.getElementById('stagger-delay-input')?.value || state.staggerDelay || 2));
+        state.staggerDelay = delaySec;
+
+        const pendingItems = state.queue.filter((item) => item.status === 'Queued' || item.status === 'Error');
+        if (!pendingItems.length) {
+          showToast('No queued items to process. Reset queue to run again.', 'amber');
+          return;
+        }
+
+        showToast(`Batch started (${delaySec}s stagger)`, 'emerald');
+
+        let idx = 0;
+        const step = () => {
+          if (batchPaused) return;
+          const current = pendingItems[idx];
+          if (!current) {
+            stopBatchTimer();
+            persistState();
+            showToast('Batch queue completed!', 'emerald');
+            return;
+          }
+
+          const res = processPostText(current.rawText);
+          state.botStats.scanned += 1;
+
+          if (res.skippedDomains > 0 && res.changedCount === 0) {
+            current.status = 'Skipped';
+            addAuditEntry('Batch Item Skipped', `${current.title}: blacklisted domain detected`, 'amber');
+          } else if (res.changedCount > 0) {
+            current.rawText = res.text;
+            current.status = 'Edited';
+            current.linksChanged += res.changedCount;
+            state.botStats.edited += 1;
+            state.botStats.links += res.changedCount;
+            addAuditEntry('Batch Item Edited', `${current.title}: ${res.changedCount} link(s) updated`, 'emerald');
+          } else {
+            current.status = 'Skipped';
+            addAuditEntry('Batch Item No Match', `${current.title}: no matching links`, 'cyan');
+          }
+
+          renderHeaderAndBot();
+          renderBatchQueue();
+          persistState();
+          idx += 1;
+
+          if (idx >= pendingItems.length) {
+            stopBatchTimer();
+            showToast('Batch queue completed!', 'emerald');
+          }
+        };
+
+        step();
+        if (pendingItems.length > 1) {
+          batchTimer = setInterval(step, delaySec * 1000);
+        }
+      }
+
+      function resetBatchQueue() {
+        stopBatchTimer();
+        batchPaused = false;
+        state.queue = state.queue.map((item) => ({
+          ...item,
+          status: 'Queued',
+          linksChanged: 0
+        }));
+        renderBatchQueue();
+        persistState();
+        showToast('Batch queue reset to Queued', 'cyan');
+      }
+
+      // Modal & Export Helpers
+      function openStudioModal(title, subtitle, content, filename = 'export.txt', mime = 'text/plain', extraButtons = []) {
+        const modal = document.getElementById('studio-modal');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-subtitle').textContent = subtitle;
+        document.getElementById('modal-output-textarea').value = content;
+        document.getElementById('modal-status-hint').textContent = `${content.length} characters`;
+
+        const extraBox = document.getElementById('modal-extra-controls');
+        extraBox.innerHTML = '';
+        if (extraButtons.length) {
+          extraBox.classList.remove('hidden');
+          extraButtons.forEach((b) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-200 border border-slate-700';
+            btn.textContent = b.label;
+            btn.addEventListener('click', () => {
+              document.getElementById('modal-output-textarea').value = b.getText();
+              currentModalDownload = { filename: b.filename, mime: b.mime };
+            });
+            extraBox.appendChild(btn);
+          });
+        } else {
+          extraBox.classList.add('hidden');
+        }
+
+        currentModalDownload = { filename, mime };
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeStudioModal() {
+        const modal = document.getElementById('studio-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function buildPythonConfigSnippet() {
+        const ruleDicts = state.rules
+          .filter((r) => r.enabled)
+          .map(
+            (r) =>
+              `    {"label": ${JSON.stringify(r.label)}, "find": ${JSON.stringify(r.find)}, "replace": ${JSON.stringify(r.replace)}, "regex": ${r.isRegex ? 'True' : 'False'}}`
+          )
+          .join(',\n');
+
+        return `# Link Changer Studio — Python Config Snippet
+PROD_CHANNEL = {
+    "url": ${JSON.stringify(state.prodChannelUrl)},
+    "handle": ${JSON.stringify(state.prodChannelHandle)},
+    "label": ${JSON.stringify(state.prodChannelLabel)},
+}
+
+REGISTER_LINK = ${JSON.stringify(appendUtmToUrl(state.globalRegisterLink))}
+UTM_PARAMS = ${JSON.stringify(state.utmQuery)}
+
+RULES = [
+${ruleDicts}
+]
+
+CTA_BUTTONS = ${JSON.stringify(state.ctaButtons, null, 4)}
+`;
+      }
+
+      function buildNodeConfigSnippet() {
+        return `// Link Changer Studio — Node.js Config Snippet
+export const prodChannel = {
+  url: ${JSON.stringify(state.prodChannelUrl)},
+  handle: ${JSON.stringify(state.prodChannelHandle)},
+  label: ${JSON.stringify(state.prodChannelLabel)}
+};
+
+export const registerLink = ${JSON.stringify(appendUtmToUrl(state.globalRegisterLink))};
+export const utmQuery = ${JSON.stringify(state.utmQuery)};
+export const rules = ${JSON.stringify(state.rules.filter((r) => r.enabled), null, 2)};
+export const ctaButtons = ${JSON.stringify(state.ctaButtons, null, 2)};
+`;
+      }
+
+      function buildQueueCsv() {
+        const rows = [['Index', 'Title', 'Status', 'LinksChanged', 'ProcessedText']];
+        state.queue.forEach((q, idx) => {
+          const proc = processPostText(q.rawText).text;
+          rows.push([
+            String(idx + 1),
+            `"${String(q.title || '').replace(/"/g, '""')}"`,
+            `"${String(q.status || '').replace(/"/g, '""')}"`,
+            String(q.linksChanged || 0),
+            `"${proc.replace(/"/g, '""')}"`
+          ]);
+        });
+        return rows.map((r) => r.join(',')).join('\n');
+      }
+
+      // Canvas Poster PNG Download
+      function downloadPosterPng() {
+        const canvas = document.getElementById('poster-export-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 450;
+
+        const tpl = POSTER_TEMPLATES[state.poster.template] || POSTER_TEMPLATES['gold-stadium'];
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+
+        const drawOverlay = () => {
+          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          grad.addColorStop(0, tpl.canvasGrad[0]);
+          grad.addColorStop(1, tpl.canvasGrad[1]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const text = state.poster.watermarkText || state.prodChannelHandle;
+          const opacity = Math.max(0.15, Math.min(1, Number(state.poster.opacity || 75) / 100));
+          ctx.save();
+          ctx.globalAlpha = opacity;
+          ctx.font = 'bold 20px "JetBrains Mono", monospace';
+          const pad = 24;
+          const metrics = ctx.measureText(text);
+          const boxW = metrics.width + 32;
+          const boxH = 42;
+
+          let bx = canvas.width - boxW - pad;
+          let by = canvas.height - boxH - pad;
+          if (state.poster.badgePosition === 'top-left') {
+            bx = pad;
+            by = pad;
+          } else if (state.poster.badgePosition === 'top-right') {
+            bx = canvas.width - boxW - pad;
+            by = pad;
+          } else if (state.poster.badgePosition === 'bottom-left') {
+            bx = pad;
+            by = canvas.height - boxH - pad;
+          }
+
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+          ctx.fillRect(bx, by, boxW, boxH);
+          ctx.strokeStyle = tpl.accentHex;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(bx, by, boxW, boxH);
+
+          ctx.fillStyle = tpl.accentHex;
+          ctx.fillText(text, bx + 16, by + 27);
+          ctx.restore();
+
+          try {
+            const dataUrl = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `poster-${state.poster.template}.png`;
+            a.click();
+            showToast('Downloaded poster PNG!', 'emerald');
+          } catch (_) {
+            showToast('Canvas export blocked by image CORS; use local upload for PNG export.', 'rose');
+          }
+        };
+
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          drawOverlay();
+        };
+
+        img.onerror = () => {
+          ctx.fillStyle = '#091122';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = tpl.accentHex;
+          ctx.font = 'bold 28px Inter, sans-serif';
+          ctx.fillText(state.prodChannelHandle, 40, 220);
+          drawOverlay();
+        };
+
+        img.src = state.poster.imageUrl;
+      }
+
+      // Rule Profiles (localStorage)
+      function getProfiles() {
+        try {
+          return JSON.parse(localStorage.getItem(PROFILES_KEY) || '[]');
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function setProfiles(list) {
+        localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
+      }
+
+      function renderProfilesList() {
+        const container = document.getElementById('saved-profiles-list');
+        if (!container) return;
+        const profiles = getProfiles();
+        if (!profiles.length) {
+          container.innerHTML = '<div class="text-[11px] text-slate-500">No saved profiles yet.</div>';
+          return;
+        }
+        container.innerHTML = profiles
+          .map(
+            (p, i) => `
+          <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 text-xs">
+            <span class="font-semibold text-slate-200 truncate">${escapeHtml(p.name)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-load-prof="${i}" class="load-prof-btn px-2 py-0.5 rounded bg-cyan-400/20 text-cyan-200 text-[11px] font-bold">Load</button>
+              <button type="button" data-del-prof="${i}" class="del-prof-btn px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[11px] font-bold">✕</button>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        container.querySelectorAll('.load-prof-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-load-prof'));
+            const prof = getProfiles()[idx];
+            if (prof && prof.state) {
+              saveSnapshot('Before Profile Load');
+              state = Object.assign(createDefaultState(), prof.state);
+              syncAllInputsFromState();
+              renderAll();
+              persistState();
+              showToast(`Loaded profile "${prof.name}"`, 'cyan');
+            }
+          });
+        });
+
+        container.querySelectorAll('.del-prof-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-del-prof'));
+            const next = getProfiles().filter((_, i) => i !== idx);
+            setProfiles(next);
+            renderProfilesList();
+          });
+        });
+      }
+
+      function bindEvents() {
+        // Production channel preset buttons
+        document.querySelectorAll('.prod-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-prod-preset');
+            const preset = PROD_PRESETS[key];
+            if (!preset) return;
+            state.prodChannelUrl = preset.url;
+            state.prodChannelHandle = preset.handle;
+            state.prodChannelLabel = preset.label;
+            state.poster.watermarkText = `${preset.handle} • VERIFIED`;
+            syncAllInputsFromState();
+            renderAll();
+            persistState();
+            addAuditEntry('Production Preset Selected', `${preset.handle} (${preset.url}) [${preset.label}]`, 'cyan');
+            showToast(`Switched to ${preset.handle} (${preset.label})`, 'cyan');
+          });
+        });
+
+        // Live sync on production channel inputs
+        ['prod-channel-url-input', 'prod-channel-handle-input', 'prod-channel-label-input', 'old-channel-source-input'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('input', () => {
+            const u = document.getElementById('prod-channel-url-input').value;
+            const h = document.getElementById('prod-channel-handle-input').value;
+            const l = document.getElementById('prod-channel-label-input').value;
+            const o = document.getElementById('old-channel-source-input').value;
+
+            state.prodChannelUrl = normalizeChannelUrl(u, h);
+            state.prodChannelHandle = normalizeChannelHandle(h, u);
+            state.prodChannelLabel = (l || 'PROD MAIN').toUpperCase();
+            state.oldChannelSource = o;
+
+            renderHeaderAndBot();
+            renderLivePreview();
+            persistState();
+          });
+        });
+
+        document.getElementById('btn-instant-apply-prod')?.addEventListener('click', instantApplyProductionChannelToAll);
+
+        // Undo & Snapshot
+        document.getElementById('btn-save-snapshot')?.addEventListener('click', () => saveSnapshot('Manual'));
+        document.getElementById('btn-undo-snapshot')?.addEventListener('click', undoSnapshot);
+
+        // Bot controls
+        document.getElementById('btn-bot-start')?.addEventListener('click', () => {
+          state.botActive = true;
+          renderHeaderAndBot();
+          persistState();
+          addAuditEntry('Bot Started', 'LINK CHANGER bot is now Active', 'emerald');
+          showToast('LINK CHANGER bot started', 'emerald');
+        });
+
+        document.getElementById('btn-bot-stop')?.addEventListener('click', () => {
+          state.botActive = false;
+          renderHeaderAndBot();
+          persistState();
+          addAuditEntry('Bot Stopped', 'LINK CHANGER bot paused', 'rose');
+          showToast('LINK CHANGER bot stopped', 'rose');
+        });
+
+        document.getElementById('btn-bot-scan-now')?.addEventListener('click', () => {
+          const res = processPostText(state.rawPost);
+          state.rawPost = res.text;
+          state.botStats.scanned += 1;
+          if (res.changedCount > 0) {
+            state.botStats.edited += 1;
+            state.botStats.links += res.changedCount;
+          }
+          renderHeaderAndBot();
+          renderLivePreview();
+          persistState();
+          addAuditEntry('Manual Post Scan', `Scanned active post (${res.changedCount} link(s) replaced)`, 'cyan');
+          showToast(`Scanned post • ${res.changedCount} link(s) edited`, 'cyan');
+        });
+
+        document.getElementById('bot-channel-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('bot-channel-input');
+          const val = (input.value || '').trim();
+          if (!val) return;
+
+          const logEl = document.getElementById('bot-chat-log');
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          const userBubble = document.createElement('div');
+          userBubble.className = 'flex justify-end';
+          userBubble.innerHTML = `<div class="bg-emerald-950/80 border border-emerald-700/40 text-emerald-100 px-3 py-1.5 rounded-2xl rounded-br-sm font-mono">${escapeHtml(val)} <span class="text-[10px] text-emerald-400/80 ml-1">${timeStr} ✓✓</span></div>`;
+          logEl.appendChild(userBubble);
+
+          if (/t\.me\/|telegram\.me\/|@/i.test(val)) {
+            state.prodChannelUrl = normalizeChannelUrl(val, val);
+            state.prodChannelHandle = normalizeChannelHandle(val, val);
+            syncAllInputsFromState();
+          }
+
+          state.botStats.scanned += 1;
+          const botBubble = document.createElement('div');
+          botBubble.className = 'flex justify-start';
+          botBubble.innerHTML = `<div class="bg-slate-900 border border-slate-700/80 text-slate-100 px-3 py-2 rounded-2xl rounded-bl-sm space-y-1"><div class="font-semibold text-amber-300">Channel link updated: ${escapeHtml(state.prodChannelHandle)}</div><div class="font-mono text-[11px] text-cyan-300">Scanned: ${state.botStats.scanned} | Edited: ${state.botStats.edited} | Links: ${state.botStats.links}</div></div>`;
+          logEl.appendChild(botBubble);
+          logEl.scrollTop = logEl.scrollHeight;
+
+          input.value = '';
+          renderHeaderAndBot();
+          renderLivePreview();
+          persistState();
+          addAuditEntry('Bot Command Processed', `Received "${val}" → Active ${state.prodChannelHandle}`, 'cyan');
+        });
+
+        // Fast Add Composer
+        document.querySelectorAll('.fast-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-fast-preset');
+            const preset = FAST_PRESETS[key];
+            if (!preset) return;
+            document.getElementById('fast-photo-url').value = preset.photoUrl;
+            document.getElementById('fast-register-link').value = preset.registerLink;
+            document.getElementById('fast-post-text').value = preset.text;
+            state.poster.imageUrl = preset.photoUrl;
+            state.globalRegisterLink = preset.registerLink;
+            document.getElementById('global-register-link').value = preset.registerLink;
+            renderPosterEditor();
+            showToast(`Loaded "${btn.textContent.trim()}" preset`, 'amber');
+          });
+        });
+
+        document.getElementById('fast-photo-url')?.addEventListener('input', (e) => {
+          state.poster.imageUrl = e.target.value.trim() || createDefaultState().poster.imageUrl;
+          renderPosterEditor();
+          persistState();
+        });
+
+        document.getElementById('fast-photo-file')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const objectUrl = URL.createObjectURL(file);
+          document.getElementById('fast-photo-url').value = objectUrl;
+          state.poster.imageUrl = objectUrl;
+          renderPosterEditor();
+          showToast(`Loaded poster "${file.name}"`, 'cyan');
+        });
+
+        document.getElementById('btn-fast-clear')?.addEventListener('click', () => {
+          document.getElementById('fast-post-text').value = '';
+          document.getElementById('fast-add-feedback').textContent = 'Cleared fast text input';
+        });
+
+        document.getElementById('btn-fast-submit')?.addEventListener('click', () => {
+          saveSnapshot('Fast Add');
+          const photoUrl = (document.getElementById('fast-photo-url').value || '').trim() || state.poster.imageUrl;
+          const regLink = (document.getElementById('fast-register-link').value || '').trim() || state.globalRegisterLink;
+          let postText = (document.getElementById('fast-post-text').value || '').trim();
+          const useProd = document.getElementById('fast-use-prod-channel').checked;
+
+          if (!postText) {
+            showToast('Please enter post text first', 'rose');
+            return;
+          }
+
+          state.globalRegisterLink = regLink;
+          document.getElementById('global-register-link').value = regLink;
+          state.poster.imageUrl = photoUrl;
+
+          if (useProd && !postText.includes(state.prodChannelHandle) && !postText.includes(state.prodChannelUrl)) {
+            postText = `${postText}\nJoin Channel: ${state.prodChannelHandle} (${state.prodChannelUrl})`;
+          }
+
+          const processed = processPostText(postText);
+          state.rawPost = processed.text;
+
+          state.queue.unshift({
+            id: `q-${Date.now()}`,
+            title: `Fast Post (${state.prodChannelHandle})`,
+            rawText: processed.text,
+            posterUrl: photoUrl,
+            status: 'Edited',
+            linksChanged: Math.max(1, processed.changedCount)
+          });
+
+          state.botStats.scanned += 1;
+          state.botStats.edited += 1;
+          state.botStats.links += Math.max(1, processed.changedCount);
+
+          renderAll();
+          persistState();
+          addAuditEntry('Fast Add Published to Preview & Queue', `${state.prodChannelHandle} • Register: ${regLink}`, 'emerald');
+          showToast('Added to Live Preview & Batch Queue!', 'emerald');
+        });
+
+        // Rule & Pattern Engine
+        document.getElementById('old-register-pattern')?.addEventListener('input', (e) => {
+          state.oldRegisterPattern = e.target.value;
+          renderLivePreview();
+          persistState();
+        });
+
+        document.getElementById('global-register-link')?.addEventListener('input', (e) => {
+          state.globalRegisterLink = e.target.value;
+          const regRule = state.rules.find((r) => r.id === 'rule-register-main');
+          if (regRule) regRule.replace = e.target.value;
+          renderRulesList();
+          renderLivePreview();
+          persistState();
+        });
+
+        const validateRuleRegexInput = () => {
+          const isRx = document.getElementById('rule-regex-toggle').checked;
+          const pat = document.getElementById('rule-find-input').value;
+          const statusEl = document.getElementById('regex-validation-status');
+          if (!isRx || !pat) {
+            statusEl.textContent = isRx ? 'Regex: Ready' : 'Regex: Off';
+            statusEl.className = 'text-[11px] font-mono text-slate-400';
+            return true;
+          }
+          try {
+            new RegExp(pat);
+            statusEl.textContent = 'Regex: Valid ✓';
+            statusEl.className = 'text-[11px] font-mono text-emerald-300';
+            return true;
+          } catch (err) {
+            statusEl.textContent = `Regex Error: ${err.message}`;
+            statusEl.className = 'text-[11px] font-mono text-rose-400';
+            return false;
+          }
+        };
+
+        document.getElementById('rule-regex-toggle')?.addEventListener('change', validateRuleRegexInput);
+        document.getElementById('rule-find-input')?.addEventListener('input', validateRuleRegexInput);
+
+        document.getElementById('add-rule-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const label = (document.getElementById('rule-label-input').value || '').trim() || 'Custom Link Rule';
+          const find = (document.getElementById('rule-find-input').value || '').trim();
+          const replace = (document.getElementById('rule-replace-input').value || '').trim();
+          const isRegex = document.getElementById('rule-regex-toggle').checked;
+
+          if (!find || !replace) {
+            showToast('Enter both Find and Replace values', 'rose');
+            return;
+          }
+          if (isRegex && !validateRuleRegexInput()) {
+            showToast('Fix invalid Regex pattern before adding', 'rose');
+            return;
+          }
+
+          saveSnapshot('Add Rule');
+          state.rules.push({
+            id: `rule-${Date.now()}`,
+            label,
+            find,
+            replace,
+            isRegex,
+            enabled: true
+          });
+
+          document.getElementById('rule-label-input').value = '';
+          document.getElementById('rule-find-input').value = '';
+          document.getElementById('rule-replace-input').value = '';
+
+          renderRulesList();
+          renderLivePreview();
+          persistState();
+          addAuditEntry('Rule Added', `${label}: "${find}" → "${replace}"`, 'cyan');
+          showToast('Rule added!', 'cyan');
+        });
+
+        document.getElementById('btn-apply-batch-urls')?.addEventListener('click', () => {
+          saveSnapshot('Batch URLs');
+          const lines = (document.getElementById('batch-url-mappings').value || '').split('\n');
+          let added = 0;
+          lines.forEach((line) => {
+            const parts = line.split('=>');
+            if (parts.length === 2) {
+              const oldU = parts[0].trim();
+              const newU = parts[1].trim();
+              if (oldU && newU) {
+                const existing = state.rules.find((r) => r.find === oldU);
+                if (existing) {
+                  existing.replace = newU;
+                  existing.enabled = true;
+                } else {
+                  state.rules.push({
+                    id: `batch-${Date.now()}-${added}`,
+                    label: `Batch URL #${added + 1}`,
+                    find: oldU,
+                    replace: newU,
+                    isRegex: false,
+                    enabled: true
+                  });
+                }
+                added += 1;
+              }
+            }
+          });
+          renderRulesList();
+          renderLivePreview();
+          persistState();
+          addAuditEntry('Batch URLs Synced', `${added} mapping(s) applied to rules`, 'amber');
+          showToast(`Synced ${added} batch URL mapping(s)`, 'amber');
+        });
+
+        document.getElementById('utm-enabled-toggle')?.addEventListener('change', (e) => {
+          state.utmEnabled = e.target.checked;
+          renderLivePreview();
+          persistState();
+        });
+
+        document.getElementById('utm-query-input')?.addEventListener('input', (e) => {
+          state.utmQuery = e.target.value;
+          renderLivePreview();
+          persistState();
+        });
+
+        document.getElementById('domain-whitelist-input')?.addEventListener('input', (e) => {
+          state.domainWhitelist = e.target.value;
+          renderLivePreview();
+          persistState();
+        });
+
+        document.getElementById('domain-blacklist-input')?.addEventListener('input', (e) => {
+          state.domainBlacklist = e.target.value;
+          renderLivePreview();
+          persistState();
+        });
+
+        // Poster / Image Overlay & Watermark Editor
+        document.querySelectorAll('.poster-template-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.poster.template = btn.getAttribute('data-poster-template');
+            renderPosterEditor();
+            persistState();
+          });
+        });
+
+        document.getElementById('watermark-text-input')?.addEventListener('input', (e) => {
+          state.poster.watermarkText = e.target.value;
+          renderPosterEditor();
+          persistState();
+        });
+
+        document.getElementById('badge-position-select')?.addEventListener('change', (e) => {
+          state.poster.badgePosition = e.target.value;
+          renderPosterEditor();
+          persistState();
+        });
+
+        document.getElementById('watermark-opacity-range')?.addEventListener('input', (e) => {
+          state.poster.opacity = Number(e.target.value);
+          renderPosterEditor();
+          persistState();
+        });
+
+        document.getElementById('btn-download-poster-png')?.addEventListener('click', downloadPosterPng);
+
+        // Inline CTA Builder
+        document.getElementById('btn-sync-cta-links')?.addEventListener('click', () => {
+          if (state.ctaButtons[0]) {
+            state.ctaButtons[0].label = `⚡ Join ${state.prodChannelHandle}`;
+            state.ctaButtons[0].url = state.prodChannelUrl;
+          }
+          if (state.ctaButtons[1]) {
+            state.ctaButtons[1].url = appendUtmToUrl(state.globalRegisterLink);
+          }
+          renderCtaButtons();
+          persistState();
+          showToast('CTA buttons synced with channel & register links', 'cyan');
+        });
+
+        document.getElementById('add-cta-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const label = (document.getElementById('cta-label-input').value || '').trim();
+          const url = (document.getElementById('cta-url-input').value || '').trim();
+          if (!label || !url) {
+            showToast('Enter CTA button label and URL', 'rose');
+            return;
+          }
+          state.ctaButtons.push({ id: `cta-${Date.now()}`, label, url });
+          document.getElementById('cta-label-input').value = '';
+          document.getElementById('cta-url-input').value = '';
+          renderCtaButtons();
+          persistState();
+          showToast('Added inline CTA button', 'amber');
+        });
+
+        // Sample posts & raw post editor
+        document.querySelectorAll('.sample-pill-btn').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            const idx = Number(pill.getAttribute('data-sample-idx'));
+            const sample = state.samplePosts[idx];
+            if (!sample) return;
+            state.activeSampleIdx = idx;
+            state.rawPost = sample.rawText;
+            if (sample.posterUrl) {
+              state.poster.imageUrl = sample.posterUrl;
+              document.getElementById('fast-photo-url').value = sample.posterUrl;
+            }
+            renderPosterEditor();
+            renderLivePreview();
+            persistState();
+          });
+        });
+
+        document.getElementById('raw-post-editor')?.addEventListener('input', (e) => {
+          state.rawPost = e.target.value;
+          renderLivePreview();
+          persistState();
+        });
+
+        // Copy Plain & Markdown
+        const copyTextFallback = (text, label) => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(`Copied ${label} to clipboard!`, 'emerald');
+          } catch (_) {
+            showToast('Copy failed; use modal output', 'rose');
+          }
+          ta.remove();
+        };
+
+        document.getElementById('btn-copy-plain')?.addEventListener('click', () => {
+          const processed = processPostText(state.rawPost).text;
+          copyTextFallback(processed, 'Plain Text');
+        });
+
+        document.getElementById('btn-copy-markdown')?.addEventListener('click', () => {
+          const processed = processPostText(state.rawPost).text;
+          const md = processed.replace(/(https?:\/\/[^\s]+)/g, '[$1]($1)');
+          copyTextFallback(md, 'Markdown');
+        });
+
+        // Batch Queue controls
+        document.getElementById('btn-batch-run')?.addEventListener('click', runBatchQueue);
+        document.getElementById('btn-batch-pause')?.addEventListener('click', () => {
+          batchPaused = !batchPaused;
+          showToast(batchPaused ? 'Batch paused' : 'Batch resumed', 'amber');
+        });
+        document.getElementById('btn-batch-reset')?.addEventListener('click', resetBatchQueue);
+
+        document.getElementById('stagger-delay-input')?.addEventListener('change', (e) => {
+          state.staggerDelay = Math.max(1, Number(e.target.value || 2));
+          persistState();
+        });
+
+        document.getElementById('schedule-start-time')?.addEventListener('change', (e) => {
+          state.scheduleStart = e.target.value;
+          persistState();
+        });
+
+        document.getElementById('btn-export-queue-csv')?.addEventListener('click', () => {
+          openStudioModal('Batch Queue CSV Export', 'Spreadsheet-ready queue results', buildQueueCsv(), 'batch-queue.csv', 'text/csv');
+        });
+
+        document.getElementById('btn-export-queue-json')?.addEventListener('click', () => {
+          openStudioModal('Batch Queue JSON Export', 'Structured queue items with processed text', JSON.stringify(state.queue, null, 2), 'batch-queue.json', 'application/json');
+        });
+
+        // Audit Log
+        document.getElementById('btn-clear-audit-log')?.addEventListener('click', () => {
+          state.auditLog = [];
+          renderAuditLog();
+          persistState();
+        });
+
+        // Profiles & JSON Drawer
+        document.getElementById('btn-open-profiles-drawer')?.addEventListener('click', () => {
+          document.getElementById('profiles-json-panel').classList.toggle('hidden');
+          renderProfilesList();
+        });
+
+        document.getElementById('btn-close-profiles-panel')?.addEventListener('click', () => {
+          document.getElementById('profiles-json-panel').classList.add('hidden');
+        });
+
+        document.getElementById('btn-save-profile')?.addEventListener('click', () => {
+          const nameInput = document.getElementById('profile-name-input');
+          const name = (nameInput.value || '').trim() || `Profile ${getProfiles().length + 1}`;
+          const list = getProfiles();
+          list.unshift({ name, state: JSON.parse(JSON.stringify(state)) });
+          setProfiles(list.slice(0, 20));
+          nameInput.value = '';
+          renderProfilesList();
+          showToast(`Saved profile "${name}"`, 'emerald');
+        });
+
+        document.getElementById('btn-export-json-modal')?.addEventListener('click', () => {
+          openStudioModal('Full Configuration JSON', 'Complete Link Changer Studio state', JSON.stringify(state, null, 2), 'link-changer-config.json', 'application/json');
+        });
+
+        document.getElementById('btn-download-json-direct')?.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'link-changer-config.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Downloaded link-changer-config.json', 'cyan');
+        });
+
+        document.getElementById('btn-apply-import-json')?.addEventListener('click', () => {
+          const raw = (document.getElementById('import-json-textarea').value || '').trim();
+          if (!raw) {
+            showToast('Paste JSON before importing', 'rose');
+            return;
+          }
+          try {
+            saveSnapshot('Before JSON Import');
+            const parsed = JSON.parse(raw);
+            state = Object.assign(createDefaultState(), parsed, {
+              botStats: Object.assign(createDefaultState().botStats, parsed.botStats || {}),
+              poster: Object.assign(createDefaultState().poster, parsed.poster || {})
+            });
+            syncAllInputsFromState();
+            renderAll();
+            persistState();
+            addAuditEntry('JSON Config Imported', 'Restored rules, channel & queue from JSON', 'emerald');
+            showToast('Imported JSON configuration!', 'emerald');
+          } catch (err) {
+            showToast(`Invalid JSON: ${err.message}`, 'rose');
+          }
+        });
+
+        // Bot Config (Py/JS) Modal
+        document.getElementById('btn-export-code-modal')?.addEventListener('click', () => {
+          openStudioModal(
+            'Bot Configuration Snippet',
+            'Ready-to-use Python or Node.js rule & production channel config',
+            buildPythonConfigSnippet(),
+            'link_changer_config.py',
+            'text/x-python',
+            [
+              {
+                label: 'Python Snippet',
+                filename: 'link_changer_config.py',
+                mime: 'text/x-python',
+                getText: buildPythonConfigSnippet
+              },
+              {
+                label: 'Node.js Snippet',
+                filename: 'linkChangerConfig.js',
+                mime: 'application/javascript',
+                getText: buildNodeConfigSnippet
+              }
+            ]
+          );
+        });
+
+        // Modal actions
+        document.getElementById('btn-close-modal')?.addEventListener('click', closeStudioModal);
+        document.getElementById('studio-modal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'studio-modal') closeStudioModal();
+        });
+
+        document.getElementById('btn-modal-copy')?.addEventListener('click', () => {
+          const txt = document.getElementById('modal-output-textarea').value;
+          copyTextFallback(txt, 'Modal Output');
+        });
+
+        document.getElementById('btn-modal-download')?.addEventListener('click', () => {
+          const txt = document.getElementById('modal-output-textarea').value;
+          const info = currentModalDownload || { filename: 'export.txt', mime: 'text/plain' };
+          const blob = new Blob([txt], { type: info.mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = info.filename;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded ${info.filename}`, 'cyan');
+        });
+      }
+
+      // Initialize app
+      syncAllInputsFromState();
+      bindEvents();
+      renderAll();
+      renderProfilesList();
+    })();
+  </script>
+</body>
+</html>
+```
